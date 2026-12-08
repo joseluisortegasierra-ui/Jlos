@@ -1,7 +1,7 @@
 """Coteja los índices de noticias publicados por este repositorio."""
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urldefrag, urljoin, urlsplit
 from xml.etree import ElementTree
 
 NEWS = Path(__file__).resolve().parents[1] / "news"
@@ -30,16 +30,30 @@ def validar(directorio):
     if not json_urls or len(set(json_urls)) != len(json_urls) or sorted(json_urls) != sorted(rss_urls):
         raise ValueError("Los dos feeds deben identificar los mismos artículos, una vez cada uno")
 
+    base = urljoin(enlace(feed["feed_url"]), ".")
+    fichas = {}
     for ruta in directorio.glob("*.jsonld"):
         ficha = leer_json(ruta)
-        if ficha["@type"] == "NewsArticle" and enlace(ficha["url"]) not in json_urls:
-            raise ValueError(f"{ruta.name} identifica un artículo ausente de los feeds")
+        if ficha["@type"] == "NewsArticle":
+            articulo = enlace(ficha["url"])
+            if articulo not in json_urls:
+                raise ValueError(f"{ruta.name} identifica un artículo ausente de los feeds")
+            fichas[urljoin(base, ruta.name)] = articulo
+    citadas = set()
+    anclas = set()
     for bloque in leer_json(directorio / "linkset.json")["linkset"]:
-        enlace(bloque["anchor"])
+        ancla = enlace(bloque["anchor"])
+        anclas.add(ancla)
         for relacion, destinos in bloque.items():
             if relacion != "anchor":
                 for destino in destinos:
-                    enlace(destino["href"])
+                    href = urldefrag(enlace(destino["href"])).url
+                    if relacion == "describedby" and href.startswith(base) and urlsplit(href).path.endswith(".jsonld"):
+                        if fichas.get(href) != ancla:
+                            raise ValueError("La ficha de noticia enlazada falta o corresponde a otro artículo")
+                        citadas.add(href)
+    if not set(json_urls) <= anclas or citadas != set(fichas):
+        raise ValueError("El linkset ha perdido un artículo del feed o una ficha JSON-LD local")
     return len(json_urls)
 
 
