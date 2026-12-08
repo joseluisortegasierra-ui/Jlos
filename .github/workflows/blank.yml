@@ -17,5 +17,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
+      - name: Validar la sintaxis de todos los flujos
+        run: ruby -ryaml -e 'Dir[".github/workflows/*.{yml,yaml}"].each { |file| YAML.parse_file(file) }'
       - run: python3 -m unittest discover -s tools -p test_validar_fuentes.py
       - run: python3 tools/validar_fuentes.py
