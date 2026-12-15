@@ -1,5 +1,7 @@
 # JLOSIC · Navidad 2026 | A practical gift list
 
+**PORTAL PRINCIPAL Y ÚNICO DE DONACIONES / CANONICAL GIFT PORTAL:** [JLOSIC Colabora · Regalos y ayuda material](https://jlosic-colabora.vercel.app/donaciones.html). Esta página de GitHub conserva el contexto público y enlaza al portal vigente; no se trata de una campaña independiente ni de una plataforma de cobro.
+
 **A real person, four concrete needs, and a way to help without transferring money to us.**
 
 **José Luis Ortega Sierra · Xixona, Alicante, Spain**  
